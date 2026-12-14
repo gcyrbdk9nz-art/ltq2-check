@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LTQ2 Check AI</title>
+<meta name="theme-color" content="#0c0b0a">
+<script src="tema.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LTQ2 Check AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192-l1.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-l1.png">
+<!-- Segurança: o app só fala com o próprio site. A única chamada externa é o nome da rua (OpenStreetMap), que recebe só as coordenadas. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' blob: data: https://nominatim.openstreetmap.org; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <button class="brand" id="goHome" aria-label="Início"><img src="icons/logo-l1.png" alt=""><span><b id="appNome">LTQ2 Check</b><i>BRIGADA · AI</i></span></button>
+  <div class="top-r">
+    <span id="saveSt" class="save" aria-live="polite"></span>
+    <button class="ic theme-btn" id="themeBtn" aria-label="Escolher cor do app" aria-haspopup="true" aria-expanded="false"><i></i></button>
+    <button class="ic" id="btnCfg" aria-label="Configurações">⚙︎</button>
+    <div class="theme-menu" id="themeMenu" role="radiogroup" aria-label="Cor do app" hidden>
+      <b>COR DO APP</b>
+      <button type="button" role="radio" data-theme-opt="brasa" aria-checked="true"><span class="sw sw-brasa"></span>Brasa (laranja)</button>
+      <button type="button" role="radio" data-theme-opt="aurora" aria-checked="false"><span class="sw sw-aurora"></span>Aurora (verde-azul)</button>
+      <button type="button" role="radio" data-theme-opt="rose" aria-checked="false"><span class="sw sw-rose"></span>Rosé (rosa)</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="bottom" id="bottom" hidden><div class="in" id="bottomIn"></div></div>
+
+<input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="inGal" accept="image/*" multiple hidden>
+
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="itens.js"></script>
+<script src="foto.js"></script>
+<script src="planilha.js"></script>
+<script src="app.js"></script>
+</body></html>
