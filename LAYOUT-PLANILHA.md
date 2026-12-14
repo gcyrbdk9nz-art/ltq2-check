@@ -25,7 +25,7 @@ ID_Inspecao liga todas as abas e as fotos. Formato BRG-XXXX-00001 (XXXX = códig
 Só os itens NÃO CONFORMES, com comentário, fotos e localização. Base para o painel de tratativas.
 
 ## Fotos
-1 linha por foto: nome do arquivo, caminho dentro do .zip (FOTOS/ID_Inspecao/arquivo.jpg), item, data/hora, GPS e endereço. Toda foto também traz o carimbo visível e o GPS gravado no arquivo (EXIF).
+1 linha por foto: nome do arquivo, caminho dentro do .zip (FOTOS/ID_Inspecao/arquivo.jpg), item, data/hora, GPS, endereço e a Anotacao que o inspetor escreveu na foto. Toda foto também traz o carimbo visível e o GPS gravado no arquivo (EXIF).
 
 ## Resumo
 Números do lote enviado (para conferência rápida; o painel deve recalcular a partir das abas de dados).
@@ -52,8 +52,8 @@ Leia as abas por nome (Inspecoes, Respostas, Extintores, Caixas_Abrigo, Mangueir
 - **Extintores**: ID_Inspecao, Data, Hora, Inspetor_Nome, Inspetor_Matricula, Diretoria, Gerencia, Turno, Num_Extintor, LOCAL, COLUNA, POSTO, CLIENTE, INMETRO, TIPO, PESO, SINAL, ALCA, CORROSAO, SUPORTE, SUP_DANIF, LACRE, PRESS, NII, NIII, PESAGEM, Situacao_NII, Situacao_Pesagem, Resultado, Qtd_NC, Comentario, Fotos, Latitude, Longitude
 - **Caixas_Abrigo**: ID_Inspecao, Data, Hora, Inspetor_Nome, Inspetor_Matricula, Diretoria, Gerencia, Turno, LOCAL, NUMERO, COLUNA, SUBSOLO, LACRE, VIOLACAO, SINAL, CONDICAO, ETIQUETA, QTD_ESGUICHO, QTD_STORZ, QTD_REDUCAO, ACESSORIOS, Qtd_Mangueiras, Mangueiras_Vencidas, Resultado, Qtd_NC, Comentario, Fotos, Latitude, Longitude
 - **Mangueiras**: ID_Inspecao, Data, Gerencia, Turno, Num_Caixa_Abrigo, Local, Cod_Tipo, Tipo_Mangueira, Comprimento_m, Diametro_pol, Qtd_do_Tipo, Seq_Mangueira, Vencimento, Situacao_Vencimento
-- **Nao_Conformidades**: ID_Inspecao, Data, Hora, Diretoria, Gerencia, Turno, Equipamento, Num_Material, Local, ID_Coluna, Cod_Item, Grupo, Pergunta, Resposta, Comentario, Fotos, Inspetor_Nome, Inspetor_Matricula, Latitude, Longitude, Endereco
-- **Fotos**: Arquivo, Caminho_no_ZIP, ID_Inspecao, Equipamento, Cod_Item, Tipo_Foto, Data, Hora, Latitude, Longitude, Precisao_m, Endereco, Origem_GPS, Legenda
+- **Nao_Conformidades**: ID_Inspecao, Data, Hora, Diretoria, Gerencia, Turno, Equipamento, Num_Material, Local, ID_Coluna, Cod_Item, Grupo, Pergunta, Resposta, Comentario, Fotos, Inspetor_Nome, Inspetor_Matricula, Latitude, Longitude, Endereco, Anotacoes_Fotos
+- **Fotos**: Arquivo, Caminho_no_ZIP, ID_Inspecao, Equipamento, Cod_Item, Tipo_Foto, Data, Hora, Latitude, Longitude, Precisao_m, Endereco, Origem_GPS, Legenda, Anotacao
 
 ## Itens e correspondência com o sistema atual (NGCL)
 
