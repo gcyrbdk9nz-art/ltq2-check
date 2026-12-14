@@ -1,4 +1,4 @@
-# LTQ2 Check AI · Layout da planilha (para o painel HTML)
+# LTQ2 Check · Layout da planilha (para o painel HTML)
 
 Arquivo: `Checklist-Brigada-LTQ2-AAAA-MM-DD-HHMM.xlsx` (também dentro do .zip, junto com `FOTOS/<ID_Inspecao>/*.jpg`).
 Cada aba de dados tem o cabeçalho na linha 1 e uma linha por registro.

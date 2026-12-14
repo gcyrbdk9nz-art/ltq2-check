@@ -1,4 +1,4 @@
-/* LTQ2 Check AI: GPS, nome da rua (OpenStreetMap, recebe só as coordenadas), carimbo na foto e localização no arquivo (EXIF).
+/* LTQ2 Check: GPS, nome da rua (OpenStreetMap, recebe só as coordenadas), carimbo na foto e localização no arquivo (EXIF).
    Tudo funciona sem internet: a foto é carimbada na hora com data/hora + coordenadas; o nome da rua entra depois, quando a internet voltar. */
 "use strict";
 (function(G){
@@ -52,7 +52,7 @@ function montarEnd(j){const a=j.address||{};
 
 /* ---------- Imagem ---------- */
 function carregarImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{res(i);setTimeout(()=>URL.revokeObjectURL(u),1000)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Imagem inválida"))};i.src=u})}
-async function reduzir(blob,max=2048){const im=await carregarImg(blob);let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+async function reduzir(blob,max=3072){const im=await carregarImg(blob);let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
   const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);
   return await new Promise(r=>c.toBlob(r,"image/jpeg",.9))}
 function quebrar(ctx,txt,maxW){const pal=String(txt).split(" ");const out=[];let l="";for(const p of pal){const t=l?l+" "+p:p;if(ctx.measureText(t).width>maxW&&l){out.push(l);l=p}else l=t}if(l)out.push(l);return out}
@@ -64,6 +64,7 @@ function linhasCarimbo(f){const L=[];
   if(f.lat!=null)L.push({t:`${fmtC(f.lat)}, ${fmtC(f.lon)}  ±${Math.round(f.acc||0)} m${f.fonte==="exif"?"  (GPS da foto)":f.fonte==="envio"?"  (GPS no envio)":""}`});
   L.push({t:`${fmtDH(f.ts)}  ·  ${f.insp}`});
   if(f.legenda)L.push({t:f.legenda,i:1});
+  if(f.nota)L.push({t:"Anotação: "+f.nota,b:1});
   if(f.inspetor)L.push({t:"Inspetor: "+f.inspetor});
   return L}
 async function carimbar(orig,f){try{await document.fonts.ready}catch(e){}
@@ -106,8 +107,8 @@ const EXIF={
     const L=v=>{const d=new DataView(new ArrayBuffer(4));d.setUint32(0,v,true);return{type:4,cnt:1,data:new Uint8Array(d.buffer)}};
     const d=new Date(f.ts),dt=`${d.getFullYear()}:${pad(d.getMonth()+1)}:${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     const dms=v=>{v=Math.abs(v);const g=Math.floor(v),mf=(v-g)*60,m=Math.floor(mf),s=Math.round((mf-m)*60*10000);return R([[g,1],[m,1],[s,10000]])};
-    const desc=[f.insp,f.legenda||"",f.end?f.end.completo:"",f.inspetor?"Inspetor: "+f.inspetor:""].filter(Boolean).join(" | ");
-    const ifd0=[[0x010E,A(desc||"Checklist")],[0x0131,A("LTQ2 Check AI")],[0x0132,A(dt)],[0x8769,null],[0x8825,null]];
+    const desc=[f.insp,f.legenda||"",f.nota?"Anotacao: "+f.nota:"",f.end?f.end.completo:"",f.inspetor?"Inspetor: "+f.inspetor:""].filter(Boolean).join(" | ");
+    const ifd0=[[0x010E,A(desc||"Checklist")],[0x0131,A("LTQ2 Check")],[0x0132,A(dt)],[0x8769,null],[0x8825,null]];
     const exif=[[0x9003,A(dt)],[0x9011,A(tzOff(d))]];
     let gps=null;
     if(f.lat!=null){gps=[[0x0000,B([2,3,0,0])],[0x0001,A(f.lat<0?"S":"N")],[0x0002,dms(f.lat)],[0x0003,A(f.lon<0?"W":"E")],[0x0004,dms(f.lon)]];

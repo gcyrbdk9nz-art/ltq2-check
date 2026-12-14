@@ -1,4 +1,4 @@
-/* LTQ2 Check AI: checklist da Brigada de Incêndio (extintores e caixas de abrigo).
+/* LTQ2 Check: checklist da Brigada de Incêndio (extintores e caixas de abrigo).
    Funciona sem internet. Dados e fotos ficam só neste aparelho (IndexedDB) até a pessoa enviar. */
 "use strict";
 const VERSAO="1.0";
@@ -40,14 +40,14 @@ const toque=matchMedia("(pointer:coarse)").matches;
 document.addEventListener("focusin",e=>{if(toque&&e.target.matches("input:not([type=checkbox]):not([type=radio]),textarea,select"))document.body.classList.add("kb")});
 document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))document.body.classList.remove("kb")},80));
 function nomeApp(){return LS.get("nomeApp","")||"LTQ2 Check"}
-function aplicarNome(){$("#appNome").textContent=nomeApp();document.title=nomeApp()+" AI"}
+function aplicarNome(){$("#appNome").textContent=nomeApp();document.title=nomeApp()}
 
 /* ---------- Inspetor (regra fixa: sem nome ou matrícula, não começa) ---------- */
 const inspetor=()=>LS.get("inspetor",null);
 const inspOk=x=>!!x&&((x.nome||"").trim().length>=3||(x.mat||"").trim().length>=3);
 const inspTxt=x=>x?[x.nome,x.mat?"Mat. "+x.mat:""].filter(Boolean).join(" · "):"";
 function telaGate(volta){bottom("");const x=inspetor()||{};
-  $("#app").innerHTML=`<div class="gate"><img class="logo" src="icons/logo-l1.png" alt=""><h1>${esc(nomeApp())} <span class="hero">AI</span></h1>
+  $("#app").innerHTML=`<div class="gate"><img class="logo" src="icons/logo-l2.png" alt=""><h1>${esc(nomeApp())}</h1>
   <p class="muted">Checklist da Brigada de Incêndio</p>
   <div class="card"><h2 style="margin-top:0">Quem vai fazer o checklist?</h2>
   <p class="muted small">Obrigatório: informe seu <b>nome</b> ou sua <b>matrícula</b>. Sem isso o checklist não começa. Fica gravado em cada inspeção e no carimbo das fotos.</p>
@@ -81,9 +81,10 @@ async function telaInicio(){cur=null;limparUrls();
   const todas=(await DB.insps()).sort((a,b)=>b.inicio-a.inicio),x=inspetor();
   const st=i=>i.status!=="finalizada"?"R":i.enviadoEm?"E":"F";
   const n={R:0,F:0,E:0};todas.forEach(i=>n[st(i)]++);
-  const lista=todas.filter(i=>filtroIni==="todos"||st(i)===filtroIni);
+  const lista=todas.filter(i=>filtroIni==="todos"||st(i)===filtroIni);const rasc=todas.find(i=>i.status!=="finalizada");
   $("#app").innerHTML=`
   <div class="card who"><div style="display:flex;gap:10px;align-items:center"><div class="av">${esc((x.nome||x.mat||"?").trim()[0].toUpperCase())}</div><div><small>Inspetor</small><b>${esc(inspTxt(x))}</b></div></div><button class="linkbtn" id="troca">Trocar</button></div>
+  <button class="btn pri big camhero" id="bFoto">📷 Tirar foto<small>${rasc?"no checklist "+esc(rasc.id):"começa um checklist novo"}</small></button>
   <div class="hero" style="margin:14px 0 2px">Brigada de Incêndio</div><p class="muted" style="margin:0 0 6px">Extintores e caixas de abrigo · fotos com GPS e carimbo</p>
   <div class="kpis"><div class="kpi"><b>${n.R}</b><span>Em andamento</span></div><div class="kpi ${n.F?"nc":""}"><b>${n.F}</b><span>A enviar</span></div><div class="kpi ok"><b>${n.E}</b><span>Enviados</span></div></div>
   <div class="chips" style="margin-top:12px">${[["todos","Todos"],["R","Em andamento"],["F","A enviar"],["E","Enviados"]].map(([k,t])=>`<button class="chip ${filtroIni===k?"on":""}" data-f="${k}">${t}</button>`).join("")}</div>
@@ -91,6 +92,8 @@ async function telaInicio(){cur=null;limparUrls();
     <div class="nm">${esc(rotuloEq(i))}</div><div class="muted small">${esc([dh(i.inicio),i.gerencia,i.turno?"Turno "+i.turno:""].filter(Boolean).join(" · "))}</div>
     ${e==="R"?`<div class="bar"><i style="width:${s.total?Math.round(s.aval/s.total*100):0}%"></i></div>`:""}</button>`}).join(""):`<div class="empty">${todas.length?"Nada neste filtro.":"Nenhum checklist ainda.<br>Toque em <b>+ Novo checklist</b> para começar."}</div>`}`;
   $("#troca").onclick=()=>telaGate(()=>go("#"));
+  $("#bFoto").onclick=async()=>{GPS.ligar();if(!rasc){LS.set("fotoApos",1);go("#nova");return}
+    await abrir(rasc);location.hash="#c/"+encodeURIComponent(rasc.id);setTimeout(()=>{const falta=secoes().map(x=>x[0]+"_FOTO").find(k=>!fotosItem(k).length);falta?cameraPara(falta):fotoRapida()},250)};
   $("#app").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtroIni=b.dataset.f;telaInicio()});
   $("#app").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>go("#c/"+encodeURIComponent(b.dataset.id)));
   bottom(`<div class="navb" style="width:100%"><button class="btn" id="bLista">📋<small>Lista</small></button><button class="btn pri" id="bNovo">＋ Novo checklist</button><button class="btn" id="bEnv">✉︎<small>Enviar${n.F?" ("+n.F+")":""}</small></button></div>`);
@@ -127,7 +130,8 @@ function telaChave(i){const x=inspetor(),u=LS.get("ult",{}),hist=LS.get("hist",{
     const add=(a,x)=>[x,...a.filter(y=>y!==x)].slice(0,30);LS.set("hist",{dir:add(hist.dir,v.diretoria),ger:add(hist.ger,v.gerencia)});
     let n;if(i){n=Object.assign(i,v)}else{n=Object.assign({id:novoId(),inicio:Date.now(),status:"rascunho",inspetor:inspetor(),r:{},com:{},mang:{},versao:VERSAO,hist:[]},v);n.hist.push({em:Date.now(),ev:"Criado"})}
     if(n.numCx&&!n.r.CX_NUMERO)n.r.CX_NUMERO=n.numCx;
-    await DB.put(n);cur=null;GPS.ligar();go("#c/"+encodeURIComponent(n.id))}}
+    await DB.put(n);cur=null;GPS.ligar();go("#c/"+encodeURIComponent(n.id));
+    if(!i&&LS.get("fotoApos",0)){LS.set("fotoApos",0);setTimeout(()=>{if(cur&&cur.id===n.id)cameraPara(n.tipo==="CX"?"CX_FOTO":"EXT_FOTO")},400)}}}
 
 /* ---------- Checklist ---------- */
 let saveT=null;
@@ -142,8 +146,8 @@ function telaChecklist(){GPS.ligar();
   ${secoes().map(([s,t,lista,num])=>`<section class="sec"><h2>${s==="EXT"?"🧯":"🚒"} ${t} ${esc(num||"")}<span class="n" id="n-${s}"></span></h2>${grupos(lista)}</section>`).join("")}
   <div class="card small muted">Fotos: carimbo com data/hora, coordenadas e rua. Sem internet, a foto é carimbada com as coordenadas e o nome da rua entra sozinho quando a internet voltar.</div>`;
   $("#edChave").onclick=()=>go("#k/"+encodeURIComponent(cur.id));
-  bottom(`<button class="btn" id="cVolta">Início</button><button class="btn pri" id="cFim">Finalizar</button>`);
-  $("#cVolta").onclick=()=>go("#");$("#cFim").onclick=finalizar;
+  bottom(`<div class="navb" style="width:100%"><button class="btn" id="cVolta">Início</button><button class="btn pri" id="cFoto">📷 Tirar foto</button><button class="btn" id="cFim">Finalizar</button></div>`);
+  $("#cVolta").onclick=()=>go("#");$("#cFim").onclick=finalizar;$("#cFoto").onclick=fotoRapida;
   ligarItens();atualizarProg();renderThumbs()}
 function grupos(lista){let g="",h="";for(const it of lista){if(it.g!==g){g=it.g;h+=`<div class="gtit">${esc(g)}</div>`}h+=htmlItem(it)}return h}
 function htmlItem(it){const r=cur.r,v=r[it.k],vis=!it.se||it.se(r);if(!vis)return `<div id="it-${it.k}" hidden></div>`;
@@ -154,7 +158,7 @@ function htmlItem(it){const r=cur.r,v=r[it.k],vis=!it.se||it.se(r);if(!vis)retur
     case "txt":case "num":return `<label class="fld" id="it-${it.k}"><span>${esc(it.q)}${req}</span><input type="text" ${it.t==="num"?'inputmode="numeric" pattern="[0-9]*"':""} data-k="${it.k}" value="${esc(v||"")}" placeholder="${esc(it.ph||"")}"></label>`;
     case "data":{const sv=v?P.situacaoVenc(v,cur.inicio):"";return `<label class="fld" id="it-${it.k}"><span>${esc(it.q)}${req} ${sv==="VENCIDO"?'<span class="tagv vencido">Vencido</span>':sv==="VENCE_EM_30_DIAS"?'<span class="tagv vence">Vence em até 30 dias</span>':""}</span><input type="text" inputmode="numeric" data-k="${it.k}" data-dt="1" maxlength="10" value="${esc(isoBr(v))}" placeholder="dd/mm/aaaa"></label>`}
     case "sel":return `<label class="fld" id="it-${it.k}"><span>${esc(it.q)}${req}</span><select data-k="${it.k}"><option value="">Selecione…</option>${it.ops.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
-    case "foto":corpo=`<div class="fotos" data-th="${it.k}"></div><div class="camrow"><button type="button" class="fotobtn" data-a="cam" data-k="${it.k}">📷 Tirar foto</button><button type="button" class="fotobtn" data-a="gal" data-k="${it.k}">🖼️ Galeria</button></div>${it.dica?`<div class="when">${esc(it.dica)}</div>`:""}`;
+    case "foto":corpo=`<div class="fotos" data-th="${it.k}"></div>${botoesFoto(it.k,"📷 Tirar foto")}${it.dica?`<div class="when">${esc(it.dica)}</div>`:""}`;
       if(fotosItem(it.k).length)cls+=" r-C";break;
     case "ce":corpo=btns([["CONFORME","Conforme"],["NAO_CONFORME","Não conforme",1]]);break;
     case "sn":corpo=btns([["SIM","Sim",it.nc==="SIM"],["NAO","Não",it.nc==="NAO"]]);break;
@@ -163,9 +167,10 @@ function htmlItem(it){const r=cur.r,v=r[it.k],vis=!it.se||it.se(r);if(!vis)retur
     case "mang":corpo=htmlMang();break}
   if(it.t==="ce"||it.t==="sn"||it.t==="sna"){if(v)cls+=nc?" r-NC":" r-C"}
   if(it.t==="obs"&&v)cls+=" r-C";
-  const ncb=nc?`<div class="ncbox"><div class="lbl">Não conformidade: foto obrigatória</div><div class="fotos" data-th="${it.k}"></div><div class="camrow"><button type="button" class="fotobtn" data-a="cam" data-k="${it.k}">📷 Foto da NC</button><button type="button" class="fotobtn" data-a="gal" data-k="${it.k}">🖼️ Galeria</button></div>
+  const ncb=nc?`<div class="ncbox"><div class="lbl">Não conformidade: foto obrigatória</div><div class="fotos" data-th="${it.k}"></div>${botoesFoto(it.k,"📷 Fotos da NC")}
     <label class="fld"><span>Comentário (o que foi encontrado)</span><textarea data-c="${it.k}" placeholder="Descreva a não conformidade">${esc(cur.com[it.k]||"")}</textarea></label></div>`:"";
   return `<div class="${cls}" id="it-${it.k}"><div class="tx">${esc(it.q)}${req}</div>${corpo}${ncb}</div>`}
+function botoesFoto(k,t){return `<button type="button" class="fotobtn big" data-a="cam" data-k="${k}">${t}</button><div class="camrow2"><button type="button" class="linkbtn" data-a="nat" data-k="${k}">📱 Câmera do celular</button><button type="button" class="linkbtn" data-a="gal" data-k="${k}">🖼️ Galeria</button></div>`}
 function htmlMang(){const m=cur.mang||(cur.mang={});
   return `<div class="mang">${I.MANG.map(t=>{const x=m[t.k]||{};const q=Math.min(+x.q||0,10);
     return `<div class="mrow ${x.on?"on":""}"><label class="ck"><input type="checkbox" data-m="${t.k}" data-f="on" ${x.on?"checked":""}> ${esc(t.q)}</label>
@@ -178,7 +183,8 @@ function ligarItens(){const app=$("#app");
     if(b.dataset.a==="r"){const it=ITEM.get(k),antes=cur.r[k];cur.r[k]=antes===b.dataset.v?"":b.dataset.v;
       refazer(k);for(const o of ITEM.values())if(o.se)refazer(o.k);salvar();atualizarProg();
       if(ehNC(it)&&!fotosItem(k).length)setTimeout(()=>{const el=document.getElementById("it-"+k);el&&el.querySelector(".ncbox")&&el.querySelector(".ncbox").scrollIntoView({block:"center",behavior:"smooth"})},60)}
-    else if(b.dataset.a==="cam"){fotoAlvo=k;GPS.ligar();$("#inCam").value="";$("#inCam").click()}
+    else if(b.dataset.a==="cam")cameraPara(k);
+    else if(b.dataset.a==="nat"){fotoAlvo=k;GPS.ligar();$("#inCam").value="";$("#inCam").click()}
     else if(b.dataset.a==="gal"){fotoAlvo=k;GPS.ligar();$("#inGal").value="";$("#inGal").click()}
     else if(b.dataset.a==="foto")verFoto(b.dataset.id)};
   app.oninput=e=>{const t=e.target;
@@ -195,7 +201,7 @@ function ligarItens(){const app=$("#app");
     if(t.dataset.k&&ITEM.get(t.dataset.k).t==="data"){if(t.value&&!brIso(t.value))toast("Data inválida: use dd/mm/aaaa");refazer(t.dataset.k)}
     if(t.dataset.m&&t.dataset.f==="venc"){if(t.value&&!brIso(t.value))toast("Data inválida: use dd/mm/aaaa");else refazer("CX_MANGUEIRAS")}}}
 async function renderThumbs(){for(const el of document.querySelectorAll("[data-th]")){const k=el.dataset.th,fs=fotosItem(k);
-    el.innerHTML=(await Promise.all(fs.map(async(f,n)=>`<button type="button" class="th" data-a="foto" data-id="${f.id}"><img src="${await url(f)}" alt=""><span>${n+1}${f.endStatus==="pendente"?" · rua pendente":""}</span></button>`))).join("")}}
+    el.innerHTML=(await Promise.all(fs.map(async(f,n)=>`<button type="button" class="th" data-a="foto" data-id="${f.id}"><img src="${await url(f)}" alt=""><span>${n+1}${f.nota?" · ✎":""}${f.endStatus==="pendente"?" · rua pend.":""}</span></button>`))).join("")}}
 function atualizarProg(){if(!cur||!$("#pTxt"))return;const p=pendencias(),s=P.contagem(cur);
   const tot=s.total+obrigatorios().length,feitos=tot-p.length;
   $("#pTxt").innerHTML=`${Math.max(0,feitos)}/${tot} · <span class="${s.NC?"bad":""}">${s.NC} NC</span> · ${fotos.length} 📷`;$("#pBar").style.width=Math.round(Math.max(0,feitos)/tot*100)+"%";
@@ -236,7 +242,7 @@ async function apagarInsp(id){for(const f of await DB.fotosDe(id)){await DB.delF
 /* ---------- Fotos ---------- */
 $("#inCam").onchange=e=>{const fs=[...e.target.files];if(fs[0])receber(fs.slice(0,1),false)};
 $("#inGal").onchange=e=>{const fs=[...e.target.files];if(fs.length)receber(fs,true)};
-async function receber(files,daGaleria){const k=fotoAlvo;if(!cur||!k)return;
+async function receber(files,daGaleria,semNota){const k=fotoAlvo;if(!cur||!k)return [];const novas=[];
   for(const file of files){toast("Preparando a foto…",20000);
     try{const ts=new Date();let pos=null,fonte="gps";
       if(daGaleria){const ex=F.EXIF.ler(new Uint8Array(await file.slice(0,262144).arrayBuffer()));
@@ -249,14 +255,39 @@ async function receber(files,daGaleria){const k=fotoAlvo;if(!cur||!k)return;
         end:null,endStatus:pos?"pendente":"sem-gps",legenda:`${eq.trim()} · ${it.t==="foto"?it.q:"NC: "+it.q}`.slice(0,140),inspetor:inspTxt(cur.inspetor)};
       if(pos&&navigator.onLine!==false){toast("Buscando o nome da rua…",20000);try{f.end=await F.geocodificar(f.lat,f.lon);f.endStatus="ok"}catch(e){}}
       const fin=await F.carimbar(orig,{...f,ts:f.ts,insp:cur.id});
-      await DB.putB(f.id+"o",orig);await DB.putB(f.id,fin);await DB.putF(f);fotos.push(f);
+      await DB.putB(f.id+"o",orig);await DB.putB(f.id,fin);await DB.putF(f);fotos.push(f);novas.push(f);
       if(!cur.gps&&f.lat!=null){cur.gps={lat:f.lat,lon:f.lon,acc:f.acc};cur.end=f.end;salvar()}
       toast(f.endStatus==="ok"?"Foto salva com rua e GPS":f.lat!=null?"Foto salva com GPS. A rua entra quando tiver internet":"Foto salva sem GPS (localização indisponível)")}
     catch(e){console.error(e);toast("Não consegui salvar a foto")}}
-  refazer(k);atualizarProg()}
-async function verFoto(id){const f=fotos.find(x=>x.id===id);if(!f)return;
+  refazer(k);atualizarProg();if(novas.length&&!semNota)await anotar(novas);return novas}
+/* Câmera do app (várias fotos seguidas). Se não abrir, avisa e oferece a câmera do celular. */
+async function cameraPara(k){if(!cur)return;fotoAlvo=k;GPS.ligar();const it=ITEM.get(k);
+  const r=await CKCam.abrir({titulo:(k.startsWith("EXT")?"Extintor ":"Caixa ")+(k.startsWith("EXT")?cur.numExt:cur.numCx)+" · "+(it.t==="foto"?it.q:"NC: "+it.q)});
+  if(Array.isArray(r)){if(r.length){fotoAlvo=k;await receber(r.map((b,n)=>new File([b],`cam-${Date.now()}-${n}.jpg`,{type:b.type||"image/jpeg"})),false)}return}
+  const v=await modal(`<h3>${r==="negado"?"Câmera bloqueada":"Não consegui abrir a câmera do app"}</h3><p class="muted">${r==="negado"?"Permita o acesso à câmera para este app (no iPhone: Ajustes › Safari › Câmera › Permitir). ":""}Você pode usar a câmera do celular agora.</p><div class="acts"><button class="btn pri" data-v="nat">📱 Usar a câmera do celular</button><button class="btn" data-v="">Cancelar</button></div>`);
+  if(v==="nat"){fotoAlvo=k;$("#inCam").value="";$("#inCam").click()}}
+/* Anotação de cada foto (vai no carimbo e na planilha) */
+async function anotar(lista){
+  const html=await Promise.all(lista.map(async(f,n)=>`<div class="anot"><img src="${await url(f)}" alt=""><label class="fld"><span>Anotação da foto ${n+1}${lista.length>1?" de "+lista.length:""}</span><textarea data-nota="${f.id}" placeholder="O que esta foto mostra? (opcional)">${esc(f.nota||"")}</textarea></label></div>`));
+  const m=$("#modal");const p=modal(`<h3>${lista.length>1?lista.length+" fotos salvas":"Foto salva"}</h3><p class="muted small">Escreva uma anotação para cada foto, se quiser. Ela entra no carimbo da foto e na planilha.</p>${html.join("")}<div class="acts"><button class="btn pri" data-v="ok">Salvar anotações</button><button class="btn" data-v="">Pular</button></div>`);
+  const notas={};m.querySelectorAll("[data-nota]").forEach(t=>t.addEventListener("input",()=>notas[t.dataset.nota]=t.value.trim()));
+  const v=await p;if(v!=="ok")return;
+  for(const f of lista){const t=notas[f.id];if(t===undefined||t===(f.nota||""))continue;await salvarNota(f,t)}
+  renderThumbs();toast("Anotações gravadas nas fotos")}
+async function salvarNota(f,t){f.nota=t;const o=await DB.blob(f.id+"o");if(o){const fin=await F.carimbar(o,f);await DB.putB(f.id,fin)}await DB.putF(f);
+  if(urls.has(f.id)){URL.revokeObjectURL(urls.get(f.id));urls.delete(f.id)}}
+/* Botão rápido de foto: escolhe para onde vai a foto */
+async function fotoRapida(){if(!cur)return;const alvos=[];
+  for(const [sec,,lista] of secoes())for(const it of lista){if(it.se&&!it.se(cur.r))continue;if(it.t==="foto"||ehNC(it))alvos.push(it)}
+  const v=await modal(`<h3>📷 Foto para…</h3>${alvos.map(it=>{const n=fotosItem(it.k).length;return `<button class="crit-opt" data-v="${it.k}"><b>${it.t==="foto"?esc(it.q):"NC: "+esc(it.q)}</b><small>${it.k.startsWith("EXT")?"Extintor":"Caixa de abrigo"} · ${n?n+" foto(s)":"sem foto"}</small></button>`}).join("")}<p class="muted small">Para foto de não conformidade, marque o item como “Não conforme” no checklist.</p><div class="acts"><button class="btn" data-v="">Cancelar</button></div>`);
+  if(v)cameraPara(v)}
+async function verFoto(id){const f=fotos.find(x=>x.id===id);if(!f)return;let nota=null;
+  const ouvir=e=>{if(e.target.id==="vNota")nota=e.target.value.trim()};document.addEventListener("input",ouvir);
   const v=await modal(`<div class="viewer"><img src="${await url(f)}" alt=""></div><p class="small muted">${esc(f.legenda)}<br>${esc(dh(f.ts))}${f.lat!=null?` · ${F.fmtC(f.lat)}, ${F.fmtC(f.lon)}`:" · sem GPS"}${f.end?"<br>"+esc(f.end.completo):f.endStatus==="pendente"?"<br>Rua pendente (sem internet)":""}</p>
-    <div class="acts">${cur.status!=="finalizada"?'<button class="btn danger" data-v="del">Apagar foto</button>':""}<button class="btn" data-v="">Fechar</button></div>`);
+    ${cur.status!=="finalizada"?`<label class="fld"><span>Anotação</span><textarea id="vNota" placeholder="O que esta foto mostra?">${esc(f.nota||"")}</textarea></label>`:(f.nota?`<p><b>Anotação:</b> ${esc(f.nota)}</p>`:"")}
+    <div class="acts">${cur.status!=="finalizada"?'<button class="btn pri" data-v="nota">Salvar anotação</button><button class="btn danger" data-v="del">Apagar foto</button>':""}<button class="btn" data-v="">Fechar</button></div>`);
+  document.removeEventListener("input",ouvir);
+  if(v==="nota"&&nota!==null&&nota!==(f.nota||"")){await salvarNota(f,nota);renderThumbs();toast("Anotação gravada na foto")}
   if(v==="del"){await DB.delF(id);await DB.delB(id);await DB.delB(id+"o");fotos=fotos.filter(x=>x.id!==id);refazer(f.item);atualizarProg()}}
 /* Ruas pendentes: completa e recarimba quando a internet voltar */
 let resolvendo=false;

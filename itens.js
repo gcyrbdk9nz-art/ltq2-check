@@ -1,4 +1,4 @@
-/* LTQ2 Check AI: itens do checklist da Brigada de Incêndio.
+/* LTQ2 Check: itens do checklist da Brigada de Incêndio.
    Fonte: formulário atual "LQ - Checklist da Brigada de Incêndio - V1" (prints + exportação NGCL) e checklists antigos (Nº Inmetro).
    c = código da coluna no relatório do sistema atual (NGCL), para manter a correspondência.
    Tipos: txt, num, data (dd/mm/aaaa), sel, foto, ce (Conforme/Não conforme), sn (Sim/Não), sna (Sim/Não/Não se aplica), obs, mang.

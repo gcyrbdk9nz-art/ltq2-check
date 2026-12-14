@@ -1,4 +1,4 @@
-/* LTQ2 Check AI: planilha .xlsx (pronta para painel/dashboard) e .zip com as fotos. Gerado no aparelho, sem internet e sem bibliotecas.
+/* LTQ2 Check: planilha .xlsx (pronta para painel/dashboard) e .zip com as fotos. Gerado no aparelho, sem internet e sem bibliotecas.
    Abas de DADOS começam na linha 1 com o cabeçalho (uma tabela limpa por aba). O layout está descrito na aba LEIA-ME. */
 "use strict";
 (function(G){
@@ -109,7 +109,7 @@ function pacote(abas,titulo,autor){
   return zip([
     ["[Content_Types].xml",R+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${abas.map((a,ix)=>`<Override PartName="/xl/worksheets/sheet${ix+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`],
     ["_rels/.rels",R+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`],
-    ["docProps/core.xml",R+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(titulo)}</dc:title><dc:creator>${xesc(autor||"LTQ2 Check AI")}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/,"Z")}</dcterms:created></cp:coreProperties>`],
+    ["docProps/core.xml",R+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(titulo)}</dc:title><dc:creator>${xesc(autor||"LTQ2 Check")}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/,"Z")}</dcterms:created></cp:coreProperties>`],
     ["xl/workbook.xml",R+`<workbook ${NS}><bookViews><workbookView activeTab="0"/></bookViews><sheets>${abas.map((a,ix)=>`<sheet name="${xesc(a.nome)}" sheetId="${ix+1}" r:id="rId${ix+1}"/>`).join("")}</sheets>${defs?`<definedNames>${defs}</definedNames>`:""}</workbook>`],
     ["xl/_rels/workbook.xml.rels",R+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((a,ix)=>`<Relationship Id="rId${ix+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${ix+1}.xml"/>`).join("")}<Relationship Id="rId${abas.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
     ["xl/styles.xml",STYLES],
@@ -128,6 +128,7 @@ function montar(insps,fotos,meta){
   meta=meta||{};const nomes=nomearFotos(fotos);
   const fotosDe=(id,item)=>fotos.filter(f=>f.insp===id&&(!item||f.item===item)).sort((a,b)=>a.ts-b.ts);
   const listaFotos=(id,item)=>fotosDe(id,item).map(f=>nomes.get(f.id).nome).join(" | ");
+  const notasFotos=(id,item)=>fotosDe(id,item).filter(f=>f.nota).map(f=>nomes.get(f.id).nome.replace(/\.jpg$/,"")+": "+f.nota).join(" | ");
   const ordem=[...insps].sort((a,b)=>a.inicio-b.inicio);
   const base=i=>[i.id,D(i.inicio),H(i.inicio),i.inspetor.nome||"",i.inspetor.mat||"",i.diretoria||"",i.gerencia||"",i.turno||""];
   const BASE_CAB=["ID_Inspecao","Data","Hora","Inspetor_Nome","Inspetor_Matricula","Diretoria","Gerencia","Turno"];
@@ -147,7 +148,7 @@ function montar(insps,fotos,meta){
     const secs=[];if(i.tipo!=="CX")secs.push(["Extintor",I.EXT,i.numExt,r.EXT_LOCAL,r.EXT_COLUNA]);if(i.tipo!=="EXT")secs.push(["Caixa de abrigo",I.CX,i.numCx,r.CX_LOCAL,r.CX_COLUNA]);
     for(const [eq,lista,num,local,coluna] of secs)for(const it of lista){if(!visivel(it,r))continue;
       const push=(cod,codSis,perg,resp,st,coment,fts)=>{const row=[...base(i),eq,num||"",local||"",coluna||"",cod,codSis,it.g,perg,resp,ST(st),coment||"",fts||"",N(fts?fts.split(" | ").length:0),g?CO(g.lat):"",g?CO(g.lon):""];
-        linhasR.push(row);if(st==="NAO_CONFORME")linhasNC.push([i.id,D(i.inicio),H(i.inicio),i.diretoria||"",i.gerencia||"",i.turno||"",eq,num||"",local||"",coluna||"",cod,it.g,perg,resp,coment||"",fts||"",i.inspetor.nome||"",i.inspetor.mat||"",g?CO(g.lat):"",g?CO(g.lon):"",g&&g.end?g.end.completo:""])};
+        linhasR.push(row);if(st==="NAO_CONFORME")linhasNC.push([i.id,D(i.inicio),H(i.inicio),i.diretoria||"",i.gerencia||"",i.turno||"",eq,num||"",local||"",coluna||"",cod,it.g,perg,resp,coment||"",fts||"",i.inspetor.nome||"",i.inspetor.mat||"",g?CO(g.lat):"",g?CO(g.lon):"",g&&g.end?g.end.completo:"",notasFotos(i.id,cod)])};
       const v=r[it.k];
       if(it.t==="foto"){const fs=listaFotos(i.id,it.k);push(it.k,it.c,it.q,fs?`${fs.split(" | ").length} foto(s)`:"Sem foto","INFORMATIVO","",fs);continue}
       if(it.t==="obs"){if(v==="SIM"||com[it.k])push(it.k,it.c,it.q,"Sim","INFORMATIVO",com[it.k]||"","");continue}
@@ -191,19 +192,19 @@ function montar(insps,fotos,meta){
 
   /* 6. Nao_Conformidades */
   const a6=new Aba("Nao_Conformidades",[22,11,9,8,28,6,15,12,18,14,18,16,50,16,36,40,22,14,11,11,36]);
-  a6.tabela(["ID_Inspecao","Data","Hora","Diretoria","Gerencia","Turno","Equipamento","Num_Material","Local","ID_Coluna","Cod_Item","Grupo","Pergunta","Resposta","Comentario","Fotos","Inspetor_Nome","Inspetor_Matricula","Latitude","Longitude","Endereco"],linhasNC);
+  a6.tabela(["ID_Inspecao","Data","Hora","Diretoria","Gerencia","Turno","Equipamento","Num_Material","Local","ID_Coluna","Cod_Item","Grupo","Pergunta","Resposta","Comentario","Fotos","Inspetor_Nome","Inspetor_Matricula","Latitude","Longitude","Endereco","Anotacoes_Fotos"],linhasNC);
 
   /* 7. Fotos */
   const TIPOF=it=>it==="EXT_FOTO"||it==="CX_FOTO"?"Equipamento":"Nao conformidade";
-  const a7=new Aba("Fotos",[40,58,22,15,18,16,11,9,11,11,9,40,14,36]);
-  a7.tabela(["Arquivo","Caminho_no_ZIP","ID_Inspecao","Equipamento","Cod_Item","Tipo_Foto","Data","Hora","Latitude","Longitude","Precisao_m","Endereco","Origem_GPS","Legenda"],
+  const a7=new Aba("Fotos",[40,58,22,15,18,16,11,9,11,11,9,40,14,36,40]);
+  a7.tabela(["Arquivo","Caminho_no_ZIP","ID_Inspecao","Equipamento","Cod_Item","Tipo_Foto","Data","Hora","Latitude","Longitude","Precisao_m","Endereco","Origem_GPS","Legenda","Anotacao"],
     [...fotos].sort((a,b)=>a.ts-b.ts).map(f=>{const n=nomes.get(f.id);return [n.nome,n.caminho,f.insp,f.item.startsWith("EXT")?"Extintor":"Caixa de abrigo",f.item,TIPOF(f.item),D(f.ts),H(f.ts),
       f.lat!=null?CO(f.lat):"",f.lon!=null?CO(f.lon):"",f.acc!=null?N(Math.round(f.acc)):"",f.end?f.end.completo:(f.endStatus==="pendente"?"(pendente: sem internet)":""),
-      {gps:"GPS na hora",exif:"GPS da foto",envio:"GPS no envio",sem:"Sem GPS"}[f.fonte]||"",f.legenda||""]}));
+      {gps:"GPS na hora",exif:"GPS da foto",envio:"GPS no envio",sem:"Sem GPS"}[f.fonte]||"",f.legenda||"",f.nota||""]}));
 
   /* 8. Resumo (números do lote enviado) */
   const a8=new Aba("Resumo",[40,14,14,14,14]);
-  a8.linha([{v:"LTQ2 Check AI · Resumo do envio",s:S.titulo}],26);
+  a8.linha([{v:"LTQ2 Check · Resumo do envio",s:S.titulo}],26);
   a8.linha([{v:`Gerado em ${dhBr(Date.now())}${meta.por?" por "+meta.por:""}. Os números abaixo são deste arquivo.`,s:S.nota}]);a8.vazia();
   const tot={i:ordem.length,ext:ordem.filter(i=>i.tipo!=="CX").length,cx:ordem.filter(i=>i.tipo!=="EXT").length,C:0,NC:0,insNC:0};
   for(const i of ordem){const s=contagem(i);tot.C+=s.C;tot.NC+=s.NC;if(s.NC)tot.insNC++}
@@ -242,12 +243,12 @@ function montar(insps,fotos,meta){
 
   /* 10. LEIA-ME */
   const a10=new Aba("LEIA-ME",[26,110]);
-  a10.linha([{v:"LTQ2 Check AI · Como ler esta planilha",s:S.titulo}],26);
+  a10.linha([{v:"LTQ2 Check · Como ler esta planilha",s:S.titulo}],26);
   a10.linha([{v:"Checklist da Brigada de Incêndio (extintores e caixas de abrigo). Feita para alimentar um painel/dashboard: cada aba de dados é uma tabela limpa, com o cabeçalho na linha 1 e uma linha por registro.",s:S.nota}],30);
   a10.vazia();
   const L=(k,v)=>a10.linha([{v:k,s:S.rot},v]);
   for(const [k,v] of LEIAME)L(k,v);
-  return pacote([a1,a2,a3,a4,a5,a6,a7,a8,a9,a10],"LTQ2 Check AI - Checklist da Brigada",meta.por);
+  return pacote([a1,a2,a3,a4,a5,a6,a7,a8,a9,a10],"LTQ2 Check - Checklist da Brigada",meta.por);
 }
 function contagemSec(i,sec){const s={NC:0,C:0};const r=i.r||{};for(const it of (sec==="EXT"?I.EXT:I.CX)){if(!visivel(it,r))continue;const st=statusItem(it,r[it.k]);if(st==="NAO_CONFORME")s.NC++;else if(st==="CONFORME")s.C++}return s}
 
@@ -259,7 +260,7 @@ const LEIAME=[
   ["Caixas_Abrigo","1 linha por caixa de abrigo: campos, quantidades de esguichos/chaves storz/reduções, total de mangueiras e quantas estão vencidas."],
   ["Mangueiras","1 linha por mangueira: tipo (comprimento e diâmetro), vencimento e situação. Base para o painel de vencimentos."],
   ["Nao_Conformidades","Só os itens NÃO CONFORMES, com comentário, fotos e localização. Base para o painel de tratativas."],
-  ["Fotos","1 linha por foto: nome do arquivo, caminho dentro do .zip (FOTOS/ID_Inspecao/arquivo.jpg), item, data/hora, GPS e endereço. Toda foto também traz o carimbo visível e o GPS gravado no arquivo (EXIF)."],
+  ["Fotos","1 linha por foto: nome do arquivo, caminho dentro do .zip (FOTOS/ID_Inspecao/arquivo.jpg), item, data/hora, GPS, endereço e a Anotacao que o inspetor escreveu na foto. Toda foto também traz o carimbo visível e o GPS gravado no arquivo (EXIF)."],
   ["Resumo","Números do lote enviado (para conferência rápida; o painel deve recalcular a partir das abas de dados)."],
   ["Formato_NGCL","As mesmas colunas do relatório que o sistema atual exporta (TX_ITEM_1_A, CD_ITEM_1_E…), uma linha por inspeção. Valores no mesmo padrão (CONFORME / NAO_CONFORME / SIM / NAO). OB_ITEM_2_N fica vazio (significado não identificado)."],
   ["Regra de conformidade","Itens Conforme/Não conforme: NC quando marcado Não conforme. Perguntas Sim/Não: NC quando a resposta indica problema (suporte inexistente, suporte danificado, extintor não pressurizado, lacre dos bombeiros não intacto, sinais de invasão/violação/furto). 'Caixa no subsolo' é informativo. Vencimentos não mudam a conformidade; aparecem como situação."],

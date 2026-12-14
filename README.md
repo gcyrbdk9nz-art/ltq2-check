@@ -1,4 +1,4 @@
-# LTQ2 Check AI
+# LTQ2 Check
 
 Checklist da Brigada de Incêndio (extintores e caixas de abrigo) da LTQ2.
 App web instalável (PWA): funciona sem internet, dados e fotos ficam no aparelho até o envio.

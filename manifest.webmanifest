@@ -1,6 +1,6 @@
 {
-  "name": "LTQ2 Check AI – Brigada de Incêndio",
-  "short_name": "LTQ2 Check AI",
+  "name": "LTQ2 Check – Brigada de Incêndio",
+  "short_name": "LTQ2 Check",
   "description": "Checklist da Brigada de Incêndio (extintores e caixas de abrigo) com fotos carimbadas, GPS e envio por e-mail.",
   "lang": "pt-BR",
   "display": "standalone",
@@ -9,8 +9,8 @@
   "theme_color": "#0c0b0a",
   "scope": "./",
   "icons": [
-    {"src": "icons/icon-192-l1.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512-l1.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-maskable-512-l1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/icon-192-l2.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512-l2.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512-l2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
