@@ -240,7 +240,9 @@ function telaFim(recem){const s=P.contagem(cur);
 async function apagarInsp(id){for(const f of await DB.fotosDe(id)){await DB.delF(f.id);await DB.delB(f.id);await DB.delB(f.id+"o")}await DB.del(id)}
 
 /* ---------- Fotos ---------- */
-$("#inCam").onchange=e=>{const fs=[...e.target.files];if(fs[0])receber(fs.slice(0,1),false)};
+$("#inCam").onchange=async e=>{const fs=[...e.target.files];if(!fs[0])return;
+  if(window.QualFoto&&!(await QualFoto.checar(fs[0],{refazer:()=>{$("#inCam").value="";$("#inCam").click()}})))return;
+  receber(fs.slice(0,1),false)};
 $("#inGal").onchange=e=>{const fs=[...e.target.files];if(fs.length)receber(fs,true)};
 async function receber(files,daGaleria,semNota){const k=fotoAlvo;if(!cur||!k)return [];const novas=[];
   for(const file of files){toast("Preparando a foto…",20000);
