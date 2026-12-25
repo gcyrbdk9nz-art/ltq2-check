@@ -26,6 +26,8 @@ const css=`.cam{position:fixed;inset:0;z-index:80;background:#000;display:flex;f
 .cam .foco{position:absolute;z-index:3;width:76px;height:76px;margin:-38px 0 0 -38px;border:2px solid #ffd35a;border-radius:10px;pointer-events:none;transition:transform .25s,opacity .6s}
 .cam .flash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
 .cam .msg{position:absolute;left:16px;right:16px;top:45%;z-index:3;text-align:center;font-weight:700;text-shadow:0 1px 4px #000}
+.cam .qav{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,10,0,.85);border:1px solid #ffb23a;font-weight:700;font-size:14px}
+.cam .qav span{flex:1}.cam .qav button{border:0;border-radius:10px;padding:9px 10px;background:#ffb23a;color:#1c0d00;font:800 13px "PJ",system-ui}
 .cam .dica{text-align:center;font-size:12px;opacity:.85;margin-bottom:10px;text-shadow:0 1px 3px #000}`;
 let st=null;
 function estilo(){if(document.getElementById("camCss"))return;const s=document.createElement("style");s.id="camCss";s.textContent=css;document.head.append(s)}
@@ -59,7 +61,7 @@ function abrir(o){o=o||{};estilo();
     if(cap.zoom&&cap.zoom.max>1){const z=el.querySelector(".zoom");z.hidden=false;const niv=[1,2,cap.zoom.max>=4?4:null].filter(Boolean).filter(n=>n<=cap.zoom.max&&n>=cap.zoom.min);
       z.innerHTML=niv.map((n,i)=>`<button data-z="${n}" class="${i?"":"on"}">${n}×</button>`).join("");
       z.onclick=async ev=>{const b=ev.target.closest("[data-z]");if(!b)return;try{await track.applyConstraints({advanced:[{zoom:+b.dataset.z}]});z.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))}catch(e){}}}
-    const atual=()=>{const u=el.querySelector(".ult");if(fotos.length){u.style.backgroundImage=`url(${URL.createObjectURL(fotos[fotos.length-1])})`;u.innerHTML=`<span>${fotos.length}</span>`}
+    const atual=()=>{const u=el.querySelector(".ult");if(!fotos.length){u.style.backgroundImage="";u.innerHTML=""}if(fotos.length){u.style.backgroundImage=`url(${URL.createObjectURL(fotos[fotos.length-1])})`;u.innerHTML=`<span>${fotos.length}</span>`}
       const ok=el.querySelector(".ok");ok.disabled=!fotos.length;ok.textContent=fotos.length?`Concluir (${fotos.length})`:"Concluir"};
     async function tirar(){const fl=el.querySelector(".flash");fl.style.opacity=".7";setTimeout(()=>fl.style.opacity="0",120);
       if(navigator.vibrate)navigator.vibrate(30);
@@ -67,7 +69,13 @@ function abrir(o){o=o||{};estilo();
       if(ic&&ic.takePhoto){try{b=await ic.takePhoto()}catch(e){b=null}}
       if(!b){const w=v.videoWidth,h=v.videoHeight;if(!w)return;const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
         b=await new Promise(r=>c.toBlob(r,"image/jpeg",.93))}
-      if(b){fotos.push(b);atual()}}
+      if(b){fotos.push(b);atual();conferir(b)}}
+    /* aviso de foto tremida/escura (não bloqueia): oferece apagar a última */
+    function conferir(b){if(!G.QualFoto)return;QualFoto.avaliar(b).then(q=>{if(!(q.tremida||q.escura)||!el.isConnected||fotos.indexOf(b)<0)return;
+      const old=el.querySelector(".qav");if(old)old.remove();
+      const d=document.createElement("div");d.className="qav";d.innerHTML=`<span>⚠️ ${q.escura&&!q.tremida?"Foto escura":"Foto tremida ou fora de foco"}</span><button>Apagar e tirar de novo</button>`;
+      d.querySelector("button").onclick=ev=>{ev.stopPropagation();const i=fotos.indexOf(b);if(i>=0)fotos.splice(i,1);d.remove();atual()};
+      el.append(d);setTimeout(()=>d.remove(),7000)}).catch(()=>{})}
     el.addEventListener("click",async ev=>{const b=ev.target.closest("[data-c]");
       if(!b){if(ev.target===v||ev.target.classList.contains("grade")){/* toque para focar */
           const f=document.createElement("div");f.className="foco";f.style.left=ev.clientX+"px";f.style.top=ev.clientY+"px";f.style.transform="scale(1.3)";el.append(f);
